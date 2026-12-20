@@ -19,7 +19,7 @@ Plus 123 attributed quotes (source: `tools/quotes.json`). Everything is bundled 
 ## Features
 
 - Pick any mix of life areas, choose the **year** (2027 to 2040), and choose 1–10 ideas for each area
-- **Lock** the ones you like, **re-roll** the rest, **swap** or **remove** single items
+- **Lock** the ones you like, **shuffle the rest**, **swap** or **remove** single items
 - Inspirational quote on every generation (+ "another quote")
 - Copy all, download `.txt`, or Print / Save as PDF
 - Remembers your selected areas and slider in `localStorage` (never leaves the browser)
