@@ -1,4 +1,4 @@
-# RESOLVE — New Year Resolution Generator
+# Moon Landing — New Year Resolution Generator
 
 A free, static web app that generates New Year resolutions from **7,000 ideas** (1,000 per category), with a year selector, inspirational quotes and a futuristic light design. No backend, no database, no tracking, no cost.
 
