@@ -1,5 +1,5 @@
-// Expands seed patterns into exactly COUNT unique resolutions per category -> data/<id>.json
-import { writeFileSync, mkdirSync } from "node:fs";
+// Expands seed patterns into exactly COUNT unique resolutions per category -> data/data.js
+import { writeFileSync, mkdirSync, readFileSync, readdirSync, unlinkSync } from "node:fs";
 import { seeds, categories } from "./seeds.mjs";
 
 const COUNT = 1000;
@@ -26,6 +26,7 @@ function shuffle(arr, r) {
 
 mkdirSync(new URL("../data/", import.meta.url), { recursive: true });
 const summary = [];
+const bundle = { categories, quotes: JSON.parse(readFileSync(new URL("./quotes.json", import.meta.url), "utf8")), items: {} };
 for (const cat of categories) {
   const r = rng(cat.id.length * 7919 + 17);
   const pools = seeds[cat.id].map((p) => shuffle([...new Set(expand(p))], r));
@@ -50,8 +51,10 @@ for (const cat of categories) {
   }
   if (picked.length !== COUNT) throw new Error(`${cat.id}: ${picked.length}`);
   const final = shuffle(picked, r).map((s) => s.charAt(0).toUpperCase() + s.slice(1));
-  writeFileSync(new URL(`../data/${cat.id}.json`, import.meta.url), JSON.stringify(final));
+  bundle.items[cat.id] = final;
   summary.push(`${cat.id}: ${final.length} (candidates ${total}, patterns ${pools.length})`);
 }
-writeFileSync(new URL("../data/categories.json", import.meta.url), JSON.stringify(categories));
+// one script file (not fetch) so the page also works when opened from disk (file://)
+for (const f of readdirSync(new URL("../data/", import.meta.url))) if (f.endsWith(".json")) unlinkSync(new URL(`../data/${f}`, import.meta.url));
+writeFileSync(new URL("../data/data.js", import.meta.url), "window.RESOLVE_DATA = " + JSON.stringify(bundle) + ";\n");
 console.log(summary.join("\n"));

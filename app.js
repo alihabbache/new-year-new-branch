@@ -18,15 +18,6 @@
   };
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // ---------- theme ----------
-  function setTheme(name) {
-    document.documentElement.dataset.theme = name;
-    document.querySelectorAll("[data-theme-btn]").forEach((b) => b.classList.toggle("on", b.dataset.themeBtn === name));
-    store.set("theme", name);
-  }
-  document.querySelectorAll("[data-theme-btn]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeBtn)));
-  setTheme(store.get("theme", "neon"));
-
   // ---------- year ----------
   const now = new Date();
   const defaultYear = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
@@ -174,14 +165,11 @@
   $("#regen").addEventListener("click", () => generate(true));
 
   // ---------- boot ----------
-  const load = (f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all([load("categories"), load("quotes")]).then(async ([cats, quotes]) => {
-    state.cats = cats; state.quotes = quotes;
-    if (!state.selected.size) state.selected = new Set(cats.map((c) => c.id));
-    state.selected = new Set([...state.selected].filter((id) => cats.some((c) => c.id === id)));
-    const lists = await Promise.all(cats.map((c) => load(c.id)));
-    cats.forEach((c, i) => (state.data[c.id] = lists[i]));
-    renderChips();
-    showQuote();
-  }).catch(() => toast("Could not load data — serve via http, not file://"));
+  const D = window.RESOLVE_DATA;
+  if (!D) { toast("Could not load data/data.js"); return; }
+  state.cats = D.categories; state.quotes = D.quotes; state.data = D.items;
+  if (!state.selected.size) state.selected = new Set(D.categories.map((c) => c.id));
+  state.selected = new Set([...state.selected].filter((id) => state.data[id]));
+  renderChips();
+  showQuote();
 })();
