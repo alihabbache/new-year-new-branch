@@ -73,6 +73,7 @@
     $("#selAll").disabled = state.selected.size === state.cats.length;
     $("#selNone").disabled = state.selected.size === 0;
     $("#gen").disabled = state.selected.size === 0;
+    syncTotal();
   }
   function setAll(on) {
     state.selected = on ? new Set(state.cats.map((c) => c.id)) : new Set();
@@ -85,8 +86,14 @@
 
   const per = $("#per");
   per.value = store.get("per", 2);
-  $("#perVal").textContent = per.value;
-  per.addEventListener("input", () => { $("#perVal").textContent = per.value; store.set("per", +per.value); });
+  function syncTotal() {
+    $("#perVal").textContent = per.value;
+    const total = +per.value * state.selected.size;
+    $("#perHint").textContent = total
+      ? `${per.value} for each of your ${state.selected.size} area${state.selected.size > 1 ? "s" : ""} = ${total} resolution${total > 1 ? "s" : ""} in total`
+      : "Pick at least one area below";
+  }
+  per.addEventListener("input", () => { syncTotal(); store.set("per", +per.value); });
 
   // ---------- generation ----------
   const used = () => new Set(state.items.map((i) => i.text));
