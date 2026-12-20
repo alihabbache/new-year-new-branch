@@ -3,7 +3,7 @@
 // Run `node tools/generate.mjs` to rebuild data/*.json.
 
 const platforms = ["Instagram", "LinkedIn", "TikTok", "YouTube", "X", "Facebook", "Pinterest", "Threads"];
-const places = [
+export const places = [
   "Lisbon", "Kyoto", "Istanbul", "Cape Town", "Reykjavik", "Marrakech", "Buenos Aires", "Hanoi", "Prague", "Oaxaca",
   "Edinburgh", "Seoul", "Vancouver", "Tbilisi", "Cusco", "Copenhagen", "Petra", "Zanzibar", "Bali", "Santorini",
   "Budapest", "Dubrovnik", "Chiang Mai", "Medellín", "Queenstown", "Florence", "Granada", "Tallinn", "Havana", "Nairobi",

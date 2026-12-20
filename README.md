@@ -1,8 +1,8 @@
 # Moon Landing — New Year Resolution Generator
 
-A free, static web app that generates New Year resolutions from **7,000 ideas** (1,000 per category), with a year selector, inspirational quotes and a futuristic light design. No backend, no database, no tracking, no cost.
+A free, static web app that generates New Year resolutions from **10,000 ideas** (about 1,430 per category), with a year selector, inspirational quotes and a futuristic light design. No backend, no database, no tracking, no cost.
 
-## Categories (1,000 unique items each)
+## Categories (1,428–1,429 unique items each)
 
 | Category | Key in `data/data.js` |
 |---|---|
@@ -62,17 +62,17 @@ Open `index.html` directly, or serve it:
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-## How the 1,000-per-category data is built
+## How the 10,000-idea library is built
 
-`tools/seeds.mjs` holds hand-written **resolution patterns** with slots, e.g.
+`tools/seeds.mjs` and `tools/seeds-extra.mjs` hold hand-written **resolution patterns** with slots, e.g.
 `"Save {pct}% of every {income} and move it automatically into {where}"`.
-Each pattern is expanded across its slot values, de-duplicated, and sampled round-robin so every pattern is represented. `tools/generate.mjs` writes exactly 1,000 unique sentences per category (it fails if a category has fewer candidates).
+Each pattern is expanded across its slot values, de-duplicated, and sampled round-robin so every pattern is represented. `tools/generate.mjs` writes exactly 10,000 unique sentences in total (it fails if a category has fewer candidates) and fixes common grammar slips such as "a/an" and "1 months".
 
 ```bash
 node tools/generate.mjs     # rebuilds data/data.js
 ```
 
-To add ideas: add a pattern or more slot values in `tools/seeds.mjs` and re-run.
+To add ideas: add a pattern or more slot values in `tools/seeds-extra.mjs` and re-run.
 
 ## Notes on sources
 
