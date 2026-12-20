@@ -35,31 +35,56 @@
   $("#newQuote").addEventListener("click", showQuote);
 
   // ---------- categories ----------
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    growth: svg('<path d="M12 21V11"/><path d="M12 11C12 7 9 5 5 5c0 4 2 6 7 6z"/><path d="M12 14c0-3 2.5-5 7-5 0 4-2.500 6-7 6z"/>'),
+    business: svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2"/><path d="M3 13h18"/>'),
+    wealth: svg('<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>'),
+    health: svg('<path d="M12 20s-7-4.500-7-10a4 4 0 017-2.500A4 4 0 0119 10c0 5.500-7 10-7 10z"/>'),
+    home: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+    social: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+    travel: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+  };
+  const iconFor = (id) => ICONS[id] || svg('<circle cx="12" cy="12" r="8"/>');
+
   function renderChips() {
-    $("#cats").innerHTML = "";
+    const wrap = $("#cats");
+    wrap.innerHTML = "";
     state.cats.forEach((c) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "chip";
-      b.setAttribute("aria-pressed", state.selected.has(c.id));
-      b.textContent = `${c.icon} ${c.name}`;
-      b.addEventListener("click", () => {
-        state.selected.has(c.id) ? state.selected.delete(c.id) : state.selected.add(c.id);
-        b.setAttribute("aria-pressed", state.selected.has(c.id));
+      const label = document.createElement("label");
+      label.className = "card";
+      label.innerHTML = `<input type="checkbox" value="${c.id}">
+        <span class="ico">${iconFor(c.id)}</span>
+        <span class="txt"><strong></strong><small></small></span>
+        <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7"/></svg></span>`;
+      label.querySelector("strong").textContent = c.name;
+      label.querySelector("small").textContent = c.desc;
+      const input = label.querySelector("input");
+      input.checked = state.selected.has(c.id);
+      input.addEventListener("change", () => {
+        input.checked ? state.selected.add(c.id) : state.selected.delete(c.id);
         store.set("cats", [...state.selected]);
-        syncToggle();
+        syncCount();
       });
-      $("#cats").append(b);
+      wrap.append(label);
     });
-    syncToggle();
+    $("#selTotal").textContent = state.cats.length;
+    syncCount();
   }
-  function syncToggle() {
-    $("#toggleAll").textContent = state.selected.size === state.cats.length ? "clear all" : "select all";
+  function syncCount() {
+    $("#selCount").textContent = state.selected.size;
+    $("#selAll").disabled = state.selected.size === state.cats.length;
+    $("#selNone").disabled = state.selected.size === 0;
+    $("#gen").disabled = state.selected.size === 0;
   }
-  $("#toggleAll").addEventListener("click", () => {
-    state.selected = state.selected.size === state.cats.length ? new Set() : new Set(state.cats.map((c) => c.id));
+  function setAll(on) {
+    state.selected = on ? new Set(state.cats.map((c) => c.id)) : new Set();
     store.set("cats", [...state.selected]);
-    renderChips();
-  });
+    document.querySelectorAll("#cats input").forEach((i) => (i.checked = on));
+    syncCount();
+  }
+  $("#selAll").addEventListener("click", () => setAll(true));
+  $("#selNone").addEventListener("click", () => setAll(false));
 
   const per = $("#per");
   per.value = store.get("per", 2);
@@ -107,7 +132,7 @@
       const group = state.items.map((it, idx) => ({ it, idx })).filter((x) => x.it.cat === c.id);
       if (!group.length) return;
       const g = document.createElement("div"); g.className = "group";
-      g.innerHTML = `<h3>${c.icon} ${c.name}</h3>`;
+      g.innerHTML = `<h3></h3>`; g.firstChild.textContent = c.name;
       group.forEach(({ it, idx }) => {
         n++;
         const el = document.createElement("div");

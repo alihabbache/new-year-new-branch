@@ -517,11 +517,11 @@ export const seeds = {
 };
 
 export const categories = [
-  { id: "growth", name: "Personal Growth", icon: "◈" },
-  { id: "business", name: "Business & Aspiration", icon: "▲" },
-  { id: "wealth", name: "Wealth & Finance", icon: "◆" },
-  { id: "health", name: "Health, Fitness & Passions", icon: "✚" },
-  { id: "home", name: "Home, Relationships & Charity", icon: "⌂" },
-  { id: "social", name: "Social Media", icon: "◎" },
-  { id: "travel", name: "Travel & Discovery", icon: "✈" },
+  { id: "growth", name: "Personal Growth", desc: "Habits, learning, mindset" },
+  { id: "business", name: "Business & Aspiration", desc: "Career, startups, leadership" },
+  { id: "wealth", name: "Wealth & Finance", desc: "Saving, investing, debt-free" },
+  { id: "health", name: "Health, Fitness & Passions", desc: "Body, mind, hobbies" },
+  { id: "home", name: "Home, Relationships & Charity", desc: "Family, friends, giving back" },
+  { id: "social", name: "Social Media", desc: "Audience, content, balance" },
+  { id: "travel", name: "Travel & Discovery", desc: "Trips, cultures, adventures" },
 ];

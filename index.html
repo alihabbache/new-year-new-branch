@@ -34,10 +34,17 @@
         </label>
       </div>
 
-      <div class="field">
-        <span>Life areas <button class="link" id="toggleAll" type="button">select all</button></span>
-        <div id="cats" class="chips" role="group" aria-label="Categories"></div>
-      </div>
+      <fieldset class="areas">
+        <legend>
+          <span class="step">Choose your life areas</span>
+          <span class="count"><b id="selCount">0</b> / <span id="selTotal">7</span> selected</span>
+        </legend>
+        <div class="area-tools">
+          <button class="link" id="selAll" type="button">Select all</button>
+          <button class="link" id="selNone" type="button">Clear</button>
+        </div>
+        <div id="cats" class="cards"></div>
+      </fieldset>
 
       <div class="actions">
         <button id="gen" class="btn primary" type="button">Generate resolutions</button>
