@@ -119,7 +119,7 @@
     $("#selCount").textContent = state.selected.size;
     $("#selAll").disabled = state.selected.size === state.cats.length;
     $("#selNone").disabled = state.selected.size === 0 && state.items.length === 0;
-    $("#gen").disabled = state.selected.size === 0;
+    $("#gen").disabled = state.selected.size === 0 || +per.value === 0;
     syncTotal();
   }
   function setAll(on) {
@@ -135,15 +135,15 @@
   });
 
   const per = $("#per");
-  per.value = store.get("per", 2);
+  per.value = store.get("per", 0);
   function syncTotal() {
     $("#perVal").textContent = per.value;
     const total = +per.value * state.selected.size;
     $("#perHint").textContent = total
       ? `${per.value} for each of your ${state.selected.size} area${state.selected.size > 1 ? "s" : ""} = ${total} resolution${total > 1 ? "s" : ""} in total`
-      : "Pick at least one area below";
+      : +per.value === 0 ? "Slide to 1 or more to get ideas for each area" : "Pick at least one area below";
   }
-  per.addEventListener("input", () => { syncTotal(); store.set("per", +per.value); });
+  per.addEventListener("input", () => { syncCount(); store.set("per", +per.value); });
 
   // ---------- generation ----------
   const used = () => new Set(state.items.map((i) => i.text));
@@ -158,6 +158,7 @@
 
   function generate() {
     if (!state.selected.size) { toast("Pick at least one life area"); return; }
+    if (+per.value === 0) { toast("Slide “Ideas for each area” to 1 or more"); return; }
     const locked = state.items.filter((i) => i.locked); // a lock always survives, whichever button is used
     const taken = new Set(locked.map((i) => i.text));
     const n = +per.value;

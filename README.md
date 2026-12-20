@@ -20,7 +20,7 @@ Plus 123 attributed quotes (source: `tools/quotes.json`). Everything is bundled 
 
 ## Features
 
-- Pick any mix of life areas, choose the **year** (2027 to 2040), and choose 1–10 ideas for each area
+- Pick any mix of life areas, choose the **year** (2027 to 2040), and choose 0–10 ideas for each area (it starts at 0, so slide it up before generating)
 - **Add a name** to your year (e.g. 2027 = “Moon Landing”): type your own or tap **Suggest one** for an idea from a library of **10,000 unique names**. The name is saved per year in `localStorage`, shown in the results heading and included in **Copy all**
 - **Lock** the ones you like: locked items survive **Generate**, **Shuffle the rest** and **Clear**, and can't be swapped or removed until you unlock them. **Clear** deselects all areas and removes every unlocked resolution
 - **Shuffle the rest**, **swap** or **remove** single items
