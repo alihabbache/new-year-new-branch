@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESOLVE — New Year Resolution Generator</title>
+  <meta name="description" content="Generate your New Year resolutions from 7,000 ideas across growth, business, wealth, health, family, social media and travel. Free, private, no sign-up.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050816'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%2300e5ff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <div class="brand"><span class="logo">✓</span><span>RESOLVE<small>.new-year</small></span></div>
+    <div class="themes" role="group" aria-label="Design">
+      <button data-theme-btn="neon" class="on">Neon Grid</button>
+      <button data-theme-btn="aurora">Aurora Glass</button>
+      <button data-theme-btn="holo">Holo Light</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">// 7,000 ideas · 7 life areas · 100% free &amp; private</p>
+      <h1>Design your <span class="grad">next year</span>.</h1>
+      <p class="sub">Pick your focus areas, choose a year, and generate a fresh set of resolutions. Lock the ones you love, swap the rest.</p>
+    </section>
+
+    <section class="panel controls" aria-label="Generator controls">
+      <div class="row">
+        <label class="field">
+          <span>Year</span>
+          <select id="year"></select>
+        </label>
+        <label class="field">
+          <span>Resolutions per area: <b id="perVal">2</b></span>
+          <input id="per" type="range" min="1" max="10" value="2">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>Life areas <button class="link" id="toggleAll" type="button">select all</button></span>
+        <div id="cats" class="chips" role="group" aria-label="Categories"></div>
+      </div>
+
+      <div class="actions">
+        <button id="gen" class="btn primary" type="button">Generate resolutions</button>
+        <button id="regen" class="btn" type="button" title="Re-roll everything except locked items">Re-roll unlocked</button>
+      </div>
+    </section>
+
+    <section class="quote panel" id="quoteBox" aria-live="polite">
+      <p id="quoteText"></p>
+      <cite id="quoteAuthor"></cite>
+      <button class="link" id="newQuote" type="button">another quote ↻</button>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="results-head">
+        <h2><span id="resYear"></span> resolutions <small id="resCount"></small></h2>
+        <div class="tools">
+          <button class="btn sm" id="copyAll" type="button">Copy all</button>
+          <button class="btn sm" id="dlTxt" type="button">Download .txt</button>
+          <button class="btn sm" id="print" type="button">Print / PDF</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Everything runs in your browser — nothing is sent anywhere. Quotes belong to their authors.</p>
+    <p>Built for free with GitHub Pages · <a href="https://github.com" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
