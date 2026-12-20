@@ -19,12 +19,9 @@
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   // ---------- year ----------
-  const now = new Date();
-  const defaultYear = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+  const FIRST_YEAR = 2027, LAST_YEAR = 2040;
   const yearSel = $("#year");
-  for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 10; y++) {
-    yearSel.add(new Option(y, y, false, y === defaultYear));
-  }
+  for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) yearSel.add(new Option(y, y, false, y === FIRST_YEAR));
 
   // ---------- quotes ----------
   function showQuote() {
