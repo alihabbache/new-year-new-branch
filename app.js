@@ -8,7 +8,7 @@
 
   const state = {
     cats: [], data: {}, quotes: [],
-    selected: new Set(store.get("cats", [])),
+    selected: new Set(), // always starts empty; not persisted
     items: [], // {cat, text, locked}
   };
 
@@ -60,7 +60,6 @@
       input.checked = state.selected.has(c.id);
       input.addEventListener("change", () => {
         input.checked ? state.selected.add(c.id) : state.selected.delete(c.id);
-        store.set("cats", [...state.selected]);
         syncCount();
       });
       wrap.append(label);
@@ -77,7 +76,6 @@
   }
   function setAll(on) {
     state.selected = on ? new Set(state.cats.map((c) => c.id)) : new Set();
-    store.set("cats", [...state.selected]);
     document.querySelectorAll("#cats input").forEach((i) => (i.checked = on));
     syncCount();
   }
@@ -202,8 +200,6 @@
   const D = window.RESOLVE_DATA;
   if (!D) { toast("Could not load data/data.js"); return; }
   state.cats = D.categories; state.quotes = D.quotes; state.data = D.items;
-  if (!state.selected.size) state.selected = new Set(D.categories.map((c) => c.id));
-  state.selected = new Set([...state.selected].filter((id) => state.data[id]));
   renderChips();
   showQuote();
 })();

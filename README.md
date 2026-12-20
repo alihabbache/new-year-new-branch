@@ -22,7 +22,7 @@ Plus 123 attributed quotes (source: `tools/quotes.json`). Everything is bundled 
 - **Lock** the ones you like, **shuffle the rest**, **swap** or **remove** single items
 - Inspirational quote on every generation (+ "another quote")
 - Copy all, download `.txt`, or Print / Save as PDF
-- Remembers your selected areas and slider in `localStorage` (never leaves the browser)
+- Remembers your ideas-per-area slider in `localStorage` (never leaves the browser)
 - Accessible: keyboard focus styles, ARIA states, reduced-motion support
 
 ## Design: Holo Light
