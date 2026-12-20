@@ -160,6 +160,11 @@
         });
         g.append(el);
       });
+      const top = document.createElement("button");
+      top.type = "button"; top.className = "totop";
+      top.textContent = "↑ Back to top";
+      top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      g.append(top);
       wrap.append(g);
     });
   }
