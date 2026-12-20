@@ -185,12 +185,6 @@
     (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => toast("Copied"), () => toast("Copy not available"));
   }
   $("#copyAll").addEventListener("click", () => copy(asText()));
-  $("#dlTxt").addEventListener("click", () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([asText()], { type: "text/plain" }));
-    a.download = `resolutions-${yearSel.value}.txt`;
-    a.click(); URL.revokeObjectURL(a.href);
-  });
   $("#print").addEventListener("click", () => window.print());
   yearSel.addEventListener("change", () => { $("#resYear").textContent = yearSel.value; });
   $("#gen").addEventListener("click", () => generate(false));
