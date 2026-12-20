@@ -1,6 +1,6 @@
 # Moon Landing — New Year Resolution Generator
 
-A free, static web app that generates New Year resolutions from **10,000 ideas** (about 1,430 per category), with a year selector, inspirational quotes and a futuristic light design. No backend, no database, no tracking, no cost.
+A free, static web app that generates New Year resolutions from **10,000 ideas** (about 1,430 per category), with a year selector, **year naming** (plus **10,000 name ideas**), inspirational quotes and a futuristic light design. No backend, no database, no tracking, no cost.
 
 ## Categories (1,428–1,429 unique items each)
 
@@ -16,13 +16,17 @@ A free, static web app that generates New Year resolutions from **10,000 ideas**
 
 Plus 123 attributed quotes (source: `tools/quotes.json`). Everything is bundled into `data/data.js`.
 
+**Live site:** https://alihabbache.github.io/new-year-new-branch/ · **Repo:** https://github.com/alihabbache/new-year-new-branch
+
 ## Features
 
 - Pick any mix of life areas, choose the **year** (2027 to 2040), and choose 1–10 ideas for each area
-- **Lock** the ones you like, **shuffle the rest**, **swap** or **remove** single items
+- **Add a name** to your year (e.g. 2027 = “Moon Landing”): type your own or tap **Suggest one** for an idea from a library of **10,000 unique names**. The name is saved per year in `localStorage`, shown in the results heading and included in **Copy all**
+- **Lock** the ones you like: locked items survive **Generate**, **Shuffle the rest** and **Clear**, and can't be swapped or removed until you unlock them. **Clear** deselects all areas and removes every unlocked resolution
+- **Shuffle the rest**, **swap** or **remove** single items
 - Inspirational quote on every generation (+ "another quote")
 - Copy all, or Print / Save as PDF
-- Remembers your ideas-per-area slider in `localStorage` (never leaves the browser)
+- Remembers your ideas-per-area slider and your year names in `localStorage` (never leaves the browser)
 - Accessible: keyboard focus styles, ARIA states, reduced-motion support
 
 ## Design: Holo Light
@@ -74,6 +78,14 @@ node tools/generate.mjs     # rebuilds data/data.js
 
 To add ideas: add a pattern or more slot values in `tools/seeds-extra.mjs` and re-run.
 
+## How the 10,000 year names are built
+
+`tools/names.mjs` combines hand-picked mission-style names (“Moon Landing”, “Lift Off”, “Year of Yes”) with word lists (adjective + noun, verb + object, “Season of Courage”, “Operation Horizon”…), removes duplicates and repeated words, and writes exactly 10,000 unique names to `data/names.js`. The file is loaded only when someone taps **Suggest one**, so the first page load stays light.
+
+```bash
+node tools/names.mjs        # rebuilds data/names.js
+```
+
 ## Notes on sources
 
 The pattern themes follow widely published resolution categories (self-improvement, career, personal finance, fitness, relationships/volunteering, digital habits, travel). They were written from general knowledge, not scraped from the web. Quotes are well-known sayings; where attribution is uncertain they are marked "Attributed to" or "Anonymous". Verify any quote before commercial use.
@@ -85,3 +97,7 @@ The pattern themes follow widely published resolution categories (self-improveme
 - Language packs (`data/<lang>/…`)
 - "Make it SMART" button that adds a measurable target and deadline
 - Optional GoatCounter analytics
+
+## License
+
+Released under the [MIT License](LICENSE) © 2026 Ali Habbache. Quotes belong to their authors (see "Notes on sources").

@@ -23,6 +23,54 @@
   const yearSel = $("#year");
   for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) yearSel.add(new Option(y, y, false, y === FIRST_YEAR));
 
+  // ---------- year name ----------
+  const names = store.get("yearNames", {}); // { "2027": "Moon Landing" }
+  const nameInput = $("#nameInput"), namePanel = $("#namePanel"), nameBtn = $("#nameBtn");
+  const curName = () => names[yearSel.value] || "";
+  function syncName() {
+    const n = curName();
+    $("#nameYear").textContent = yearSel.value;
+    $("#nameShown").replaceChildren();
+    if (n) {
+      const b = document.createElement("b"); b.textContent = `“${n}”`;
+      $("#nameShown").append(`${yearSel.value} is named `, b);
+    } else {
+      $("#nameShown").innerHTML = "Give your year a name, like <em>“Moon Landing”</em>.";
+    }
+    nameBtn.textContent = n ? "✎ Rename" : "✎ Add a name";
+    $("#nameClear").hidden = !n;
+    $("#resName").textContent = n ? `“${n}”` : "";
+  }
+  function openName(open) {
+    namePanel.hidden = !open;
+    nameBtn.setAttribute("aria-expanded", open);
+    if (open) { nameInput.value = curName(); nameInput.focus(); }
+  }
+  nameBtn.addEventListener("click", () => openName(namePanel.hidden));
+  function saveName() {
+    const v = nameInput.value.replace(/\s+/g, " ").trim();
+    if (v) names[yearSel.value] = v; else delete names[yearSel.value];
+    store.set("yearNames", names);
+    syncName(); openName(false);
+    toast(v ? "Name saved" : "Name removed");
+  }
+  $("#nameSave").addEventListener("click", saveName);
+  nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") openName(false); });
+  $("#nameClear").addEventListener("click", () => { nameInput.value = ""; saveName(); });
+
+  // the 10,000-name library (data/names.js) loads only when first needed
+  let namesReady = null;
+  const loadNames = () => namesReady ??= new Promise((res, rej) => {
+    if (window.YEAR_NAMES) return res(window.YEAR_NAMES);
+    const s = document.createElement("script");
+    s.src = "data/names.js";
+    s.onload = () => res(window.YEAR_NAMES);
+    s.onerror = () => { namesReady = null; rej(); };
+    document.head.append(s);
+  });
+  $("#nameSuggest").addEventListener("click", () =>
+    loadNames().then((list) => { nameInput.value = pick(list); nameInput.focus(); }, () => toast("Could not load data/names.js")));
+
   // ---------- quotes ----------
   function showQuote() {
     const q = pick(state.quotes);
@@ -70,7 +118,7 @@
   function syncCount() {
     $("#selCount").textContent = state.selected.size;
     $("#selAll").disabled = state.selected.size === state.cats.length;
-    $("#selNone").disabled = state.selected.size === 0;
+    $("#selNone").disabled = state.selected.size === 0 && state.items.length === 0;
     $("#gen").disabled = state.selected.size === 0;
     syncTotal();
   }
@@ -80,7 +128,11 @@
     syncCount();
   }
   $("#selAll").addEventListener("click", () => setAll(true));
-  $("#selNone").addEventListener("click", () => setAll(false));
+  $("#selNone").addEventListener("click", () => {
+    setAll(false);
+    const kept = state.items.filter((i) => i.locked); // Clear removes everything except locked items
+    if (kept.length !== state.items.length) { state.items = kept; render(); }
+  });
 
   const per = $("#per");
   per.value = store.get("per", 2);
@@ -104,9 +156,9 @@
     return pick(pool);
   }
 
-  function generate(keepLocked) {
+  function generate() {
     if (!state.selected.size) { toast("Pick at least one life area"); return; }
-    const locked = keepLocked ? state.items.filter((i) => i.locked) : [];
+    const locked = state.items.filter((i) => i.locked); // a lock always survives, whichever button is used
     const taken = new Set(locked.map((i) => i.text));
     const n = +per.value;
     const items = [];
@@ -115,7 +167,8 @@
       items.push(...kept);
       for (let k = kept.length; k < n; k++) items.push({ cat: c.id, text: draw(c.id, taken), locked: false });
     });
-    // keep locked items from categories that are no longer selected out of the list
+    // locked items from areas that are no longer selected stay too
+    items.push(...locked.filter((i) => !state.selected.has(i.cat)));
     state.items = items;
     render();
     showQuote();
@@ -123,12 +176,16 @@
   }
 
   // ---------- render ----------
+  const padlock = (shackle) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="${shackle}"/></svg>`;
+  const LOCK_ON = padlock("M8 11V7a4 4 0 018 0v4");
+  const LOCK_OFF = padlock("M8 11V7a4 4 0 017.5-2");
   function render() {
     const wrap = $("#list");
     wrap.innerHTML = "";
     $("#results").hidden = !state.items.length;
     $("#resYear").textContent = yearSel.value;
     $("#resCount").textContent = `${state.items.length} items`;
+    syncCount(); // keeps the Clear button's enabled state in step with the list
     let n = 0;
     state.cats.forEach((c) => {
       const group = state.items.map((it, idx) => ({ it, idx })).filter((x) => x.it.cat === c.id);
@@ -141,7 +198,7 @@
         el.className = "item" + (it.locked ? " locked" : "");
         el.innerHTML = `<span class="n">${String(n).padStart(2, "0")}</span><p></p>
           <span class="btns">
-            <button class="icon" data-a="lock" aria-pressed="${it.locked}" title="Lock / unlock" aria-label="Lock">${it.locked ? "🔒" : "🔓"}</button>
+            <button class="lockbtn" data-a="lock" aria-pressed="${it.locked}" title="${it.locked ? "Locked: click to unlock" : "Click to lock: keeps this one when you generate or shuffle"}">${it.locked ? LOCK_ON : LOCK_OFF}<span>${it.locked ? "Locked" : "Lock"}</span></button>
             <button class="icon" data-a="swap" title="Swap for another" aria-label="Swap">↻</button>
             <button class="icon" data-a="copy" title="Copy" aria-label="Copy">⧉</button>
             <button class="icon" data-a="del" title="Remove" aria-label="Remove">✕</button>
@@ -150,9 +207,10 @@
         el.addEventListener("click", (e) => {
           const a = e.target.closest("[data-a]")?.dataset.a;
           if (!a) return;
+          if (a === "copy") { copy(it.text); return; }
+          if (it.locked && (a === "swap" || a === "del")) { toast("Unlock it first to swap or remove"); return; }
           if (a === "lock") it.locked = !it.locked;
           if (a === "swap") it.text = draw(it.cat, used());
-          if (a === "copy") { copy(it.text); return; }
           if (a === "del") state.items.splice(idx, 1);
           render();
         });
@@ -169,7 +227,7 @@
 
   // ---------- export ----------
   function asText() {
-    const lines = [`My ${yearSel.value} resolutions`, ""];
+    const lines = [`My ${yearSel.value}${curName() ? ` “${curName()}”` : ""} resolutions`, ""];
     let n = 0;
     state.cats.forEach((c) => {
       const g = state.items.filter((i) => i.cat === c.id);
@@ -186,14 +244,15 @@
   }
   $("#copyAll").addEventListener("click", () => copy(asText()));
   $("#print").addEventListener("click", () => window.print());
-  yearSel.addEventListener("change", () => { $("#resYear").textContent = yearSel.value; });
-  $("#gen").addEventListener("click", () => generate(false));
-  $("#regen").addEventListener("click", () => generate(true));
+  yearSel.addEventListener("change", () => { $("#resYear").textContent = yearSel.value; syncName(); if (!namePanel.hidden) nameInput.value = curName(); });
+  $("#gen").addEventListener("click", () => generate());
+  $("#regen").addEventListener("click", () => generate());
 
   // ---------- boot ----------
   const D = window.RESOLVE_DATA;
   if (!D) { toast("Could not load data/data.js"); return; }
   state.cats = D.categories; state.quotes = D.quotes; state.data = D.items;
   renderChips();
+  syncName();
   showQuote();
 })();

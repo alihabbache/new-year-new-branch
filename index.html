@@ -53,6 +53,7 @@
       <h3 class="how-title">How to use it</h3>
       <ol class="how">
         <li><b>Pick a year</b><span>and how many ideas you want for each area.</span></li>
+        <li><b>Add a name</b><span>to your year, or tap "Suggest one" for inspiration.</span></li>
         <li><b>Choose your life areas</b><span>by tapping the cards that matter to you.</span></li>
         <li><b>Generate</b><span>to get your resolutions and a quote to start with.</span></li>
         <li><b>Lock, swap or remove</b><span>until the list feels right, then use "Shuffle the rest".</span></li>
@@ -71,6 +72,22 @@
           <input id="per" type="range" min="1" max="10" value="2" aria-describedby="perHint">
           <small id="perHint" class="hint"></small>
         </label>
+      </div>
+
+      <div class="namebox">
+        <div class="name-head">
+          <button id="nameBtn" class="btn" type="button" aria-expanded="false" aria-controls="namePanel">✎ Add a name</button>
+          <p class="name-shown" id="nameShown" aria-live="polite">Give your year a name, like <em>“Moon Landing”</em>.</p>
+        </div>
+        <div id="namePanel" class="name-panel" hidden>
+          <label class="field" for="nameInput"><span>Name for <b id="nameYear"></b></span></label>
+          <input id="nameInput" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Moon Landing">
+          <div class="name-actions">
+            <button id="nameSave" class="btn sm primary" type="button">Save name</button>
+            <button id="nameSuggest" class="btn sm" type="button" title="Get an inspirational name from a library of 10,000">Suggest one ↻</button>
+            <button id="nameClear" class="btn sm" type="button">Remove</button>
+          </div>
+        </div>
       </div>
 
       <fieldset class="areas">
@@ -99,7 +116,7 @@
 
     <section id="results" class="results" hidden>
       <div class="results-head">
-        <h2><span id="resYear"></span> resolutions <small id="resCount"></small></h2>
+        <h2><span id="resYear"></span> <span id="resName" class="res-name"></span> resolutions <small id="resCount"></small></h2>
         <div class="tools">
           <button class="btn sm" id="copyAll" type="button">Copy all</button>
           <button class="btn sm" id="print" type="button">Print / PDF</button>
